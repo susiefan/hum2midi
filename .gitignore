@@ -1,0 +1,8 @@
+# your songs stay on your machine
+projects/*
+!projects/.gitkeep
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.claude/settings.local.json
