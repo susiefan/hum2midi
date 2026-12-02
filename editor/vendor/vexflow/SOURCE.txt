@@ -1,0 +1,2 @@
+VexFlow 5.11.0 (MIT), from https://registry.npmjs.org/vexflow/-/vexflow-5.11.0.tgz
+sha512 verified against the npm registry integrity field. build/cjs/vexflow-bravura.js is a UMD bundle with the Bravura (SIL OFL) and Academico fonts embedded; see licenses/.
