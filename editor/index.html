@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>hum2midi · check and edit</title>
+<link rel="stylesheet" href="eval.css">
+<script src="vendor/vexflow/vexflow-bravura.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a href="/" class="back">← All songs</a>
+  <strong id="title">Transcription</strong>
+  <span id="scope" class="muted"></span>
+  <a id="originalRecording" target="_blank" rel="noopener" hidden>Original recording</a>
+  <span class="grow"></span>
+  <span id="keyBadge" class="badge" hidden></span>
+  <select id="casePicker" aria-label="Transcription version"></select>
+</header>
+
+<p id="load" class="load" role="status">Loading the transcription…</p>
+
+<section id="setup" class="panel setup" hidden>
+  <h2>No transcription yet</h2>
+  <p class="muted">Transcribe a recording first: <code>python transcribe.py &lt;recording&gt; --song &lt;name&gt;</code>, or ask Claude Code to "transcribe my recording".</p>
+</section>
+
+<main id="workspace" hidden>
+  <div class="transport" role="toolbar" aria-label="Transport">
+    <div class="group">
+      <button id="toStart" title="Go to start (Home)">⏮</button>
+      <button id="playBtn" class="play" title="Play / stop (Space). Enter plays from the start.">▶</button>
+      <button id="cycleBtn" class="toggle" aria-pressed="false" title="Cycle (C). Drag in the bar ruler to set it.">⟲</button>
+      <button id="metroBtn" class="toggle" aria-pressed="true" title="Metronome (K)">♩</button>
+      <button id="countBtn" class="toggle" aria-pressed="false" title="One-bar count-in">1‑2‑3‑4</button>
+    </div>
+    <div class="lcd" aria-live="off"><span id="posBars">1 1 1</span><span id="posTime">0:00.00</span><span id="lcdTempo">120 bpm</span><span id="lcdKey">E major</span></div>
+    <div class="group">
+      <label id="voiceMix" class="mix">Voice <input id="voiceVol" type="range" min="0" max="1" step=".01" value=".85"></label>
+      <label class="mix">MIDI <input id="midiVol" type="range" min="0" max="1" step=".01" value=".7"></label>
+      <label class="mix">Click <input id="clickVol" type="range" min="0" max="1" step=".01" value=".5"></label>
+    </div>
+    <div class="group">
+      <div class="seg" role="radiogroup" aria-label="Tool">
+        <button data-tool="pointer" aria-pressed="true" title="Pointer (T then 1, or Esc)">↖</button>
+        <button data-tool="pencil" aria-pressed="false" title="Pencil (P): click to add a note">✎</button>
+        <button data-tool="eraser" aria-pressed="false" title="Eraser (E): click a note to delete">⌫</button>
+      </div>
+      <label>Snap <select id="snap"><option value="0">Off</option><option value="480">1/4</option><option value="240">1/8</option><option value="120" selected>1/16</option><option value="60">1/32</option><option value="320">1/4T</option><option value="160">1/8T</option></select></label>
+      <button id="quantizeBtn" title="Quantize selection, or everything if nothing is selected (Q)">Q</button>
+      <button id="undoBtn" title="Undo (⌘Z)">↶</button><button id="redoBtn" title="Redo (⇧⌘Z)">↷</button>
+      <button id="zoomOut" title="Zoom out (⌘−)">−</button><button id="zoomFit" title="Zoom to fit (Z)">Fit</button><button id="zoomIn" title="Zoom in (⌘=)">+</button>
+    </div>
+  </div>
+
+  <div class="sentences" id="sentences" role="tablist" aria-label="Sentences"></div>
+
+  <section class="editor" aria-label="Waveform and piano roll">
+    <div id="tl" class="tl">
+      <div id="tlInner" class="tl-inner">
+        <div class="tl-view" id="tlView">
+          <canvas id="ruler" height="44"></canvas>
+          <canvas id="wave" height="84"></canvas>
+          <canvas id="roll" tabindex="0" aria-label="Piano roll. Double-click to add a sixteenth note, drag to move, drag an edge to resize, Delete to remove."></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="eventbar" id="eventbar">
+      <span class="muted" id="eventHint">Double-click the grid to add a 16th note · drag to move · drag an edge to resize · ⌥-drag copies · ⌘-drag ignores snap · ↑↓ transpose · ←→ nudge · ⇧←→ length · Delete removes</span>
+      <span id="eventFields" hidden>
+        <label>Pitch <input id="evPitch" size="4"></label>
+        <label>Position <input id="evPos" size="9" title="bar beat sixteenth"></label>
+        <label>Length <input id="evLen" size="6" title="in sixteenths"></label>
+        <span id="evCount" class="muted"></span>
+      </span>
+    </div>
+  </section>
+
+  <section class="score-panel" aria-label="Score">
+    <div class="score-head"><h2>Score</h2><span class="muted" id="scoreNote">Engraved with VexFlow (Bravura). Click a note to select it in the piano roll.</span></div>
+    <div id="score" class="score"></div>
+  </section>
+
+  <div class="lower">
+    <section class="panel">
+      <div class="panel-head"><h2 id="sentenceTitle">Sentence 1</h2><span id="saveState" class="muted"></span></div>
+      <p id="sentenceEvidence" class="muted small"></p>
+      <label for="feedback" class="small">What should the next transcription do differently here?</label>
+      <textarea id="feedback" rows="2" maxlength="2000" placeholder="E.g. bar 2 starts on the B, the D♯ is a quick neighbour note."></textarea>
+      <div class="row">
+        <button id="approveBtn" class="primary" title="Save this sentence's notes as the right answer">✓ Mark sentence correct</button>
+        <button id="resetBtn">Reset sentence to prediction</button>
+        <label class="small"><input type="checkbox" id="ghost" checked> Show prediction outline</label>
+        <label class="small" title="Play the MIDI at each sentence's measured tuning so it sits with the voice. The notes stay in one key."><input type="checkbox" id="followTuning" checked> MIDI follows your tuning</label>
+        <button id="exportMidi" title="Save the edited melody as MIDI in the song's midi/ folder and download a copy">Save MIDI</button>
+      </div>
+      <p id="msg" class="msg" role="status"></p>
+    </section>
+    <section class="panel">
+      <h2>Eval results</h2>
+      <p id="progress" class="small"></p>
+      <table class="metrics"><thead><tr><th>Sentence</th><th>Right</th><th>Pitch</th><th>Timing</th><th>Missed</th><th>Extra</th></tr></thead><tbody id="metrics"></tbody></table>
+      <details><summary>Why this key and downbeat?</summary><p id="keyEvidence" class="small"></p><p id="method" class="small"></p></details>
+      <details><summary>Notes for the next transcription</summary><textarea id="prompt" rows="8" readonly></textarea><button id="copyPrompt">Copy prompt</button></details>
+      <details><summary>Keyboard shortcuts</summary>
+        <table class="keys small">
+          <tr><td>Space</td><td>Play / stop from the playhead</td></tr>
+          <tr><td>Enter</td><td>Play from the start (or from the cycle start)</td></tr>
+          <tr><td>K · C</td><td>Metronome · cycle</td></tr>
+          <tr><td>Double-click</td><td>Add a 16th note (on a note: delete it)</td></tr>
+          <tr><td>⌘A · ⌘C ⌘X ⌘V · ⌘D</td><td>Select all · copy, cut, paste at playhead · duplicate</td></tr>
+          <tr><td>⌘Z · ⇧⌘Z</td><td>Undo · redo</td></tr>
+          <tr><td>↑ ↓ (⇧ = octave)</td><td>Transpose selection</td></tr>
+          <tr><td>← → · ⇧← ⇧→</td><td>Move by snap · shorten/lengthen</td></tr>
+          <tr><td>Tab · ⇧Tab</td><td>Select next / previous note</td></tr>
+          <tr><td>Q · Z · ⌘= ⌘−</td><td>Quantize · zoom to fit · zoom</td></tr>
+          <tr><td>P · E · Esc</td><td>Pencil · eraser · pointer and deselect</td></tr>
+        </table>
+      </details>
+    </section>
+  </div>
+</main>
+<script type="module" src="eval.js"></script>
+</body>
+</html>
