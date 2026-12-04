@@ -14,8 +14,9 @@ Ask for what you don't already have, in one message:
 - **The recording**: a file path (they can drag the file into the chat). Accept m4a, wav, mp3, aac, flac, ogg, aiff,
   webm or caf. Check the file exists before going on.
 - **A song name** (default: the file name).
-- Optional: meter (default 4/4), bars per sentence (default 4), number of sentences (default: estimated from the
-  recording). Don't ask about these unless the user brings them up; mention the defaults.
+- Optional: meter, bars per sentence and number of sentences. Don't ask about these unless the user brings them up.
+  The agent fills them from this song's earlier runs (`projects/memory/episodes.jsonl`), the songwriter's
+  preferences (`projects/memory/preferences.md`), then the defaults (4/4, 4 bars, estimated).
 
 ## 2. Make sure the tools are installed
 
@@ -26,8 +27,10 @@ From the repository root, use `.venv/bin/python` if it exists, otherwise `python
 ## 3. Transcribe with the agent
 
 Start the `hum-to-song` agent (Agent tool, `subagent_type: "hum-to-song"`) with the recording path, song name and any
-form the user gave. Ask it to run `transcribe.py`, check the result, and report the `RESULT` line (project, case, url)
-plus up to three things to check first. If agents aren't available, follow `.claude/agents/hum-to-song.md` yourself.
+form the user gave. Ask it to run `transcribe.py` (which generates, checks and retries), review the check report, and
+report the `RESULT` line (project, case, url), the check summary and up to three things to check first. Don't open the
+editor for a version that still fails a check without telling the user which check failed. If agents aren't available,
+follow `.claude/agents/hum-to-song.md` yourself.
 
 Never overwrite an earlier version or the user's corrections: `transcribe.py` always writes a new `<song>-vN`.
 
@@ -52,7 +55,13 @@ Keep it short:
 - **Save MIDI** writes `projects/<song>/midi/<song>-vN.mid` (key, tempo and sentence markers) and downloads a copy for
   their DAW.
 
-## 6. Afterwards
+## 6. Remember lasting preferences
+
+When the user states a preference that should hold for future songs ("my songs are usually in 6/8", "always keep the
+lead-in notes with the next line"), add it as one dated line to `projects/memory/preferences.md` (create it with a
+`# Songwriter preferences` heading). This is semantic memory: facts about the songwriter. The agent reads this file before every transcription. Tell the user you saved it.
+
+## 7. Afterwards
 
 - To re-run with a different form, transcribe again with `--sentences` or `--meter`; it becomes a new version the user
   can pick from the menu at the top right of the editor.
