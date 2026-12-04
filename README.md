@@ -39,9 +39,14 @@ usable MIDI still takes hours of manual work.
    - It lists the places where it made a close call instead of hiding them.
 2. **A browser editor** (`editor/`). You play your voice and the MIDI together on one timeline, with a waveform, a piano
    roll and sheet music, line by line. You fix a note, mark a line correct, and press **Save MIDI**.
-3. **A Claude Code skill and agent** (`.claude/`). You say *"transcribe my recording"*; Claude asks for the memo, runs
-   the transcriber, opens the editor and tells you what to check.
-4. **A feedback loop.** The editor saves every correction you make next to the transcription. `hum2midi.score`
+3. **A generate-and-check loop** (`hum2midi/verify.py`). Before you see anything, a checker tests each candidate
+   melody against explicit rules (on the grid, covers all your singing, tempo agrees with your pulse, and more). When a
+   check fails, the loop fixes the options and tries again.
+4. **A Claude Code skill and agent with memory** (`.claude/`). You say *"transcribe my recording"*; Claude asks for the
+   memo, runs the loop, opens the editor and tells you what to check. It remembers your past runs and your lasting
+   preferences (such as the meter you usually write in), and reads the music theory knowledge base when a note is
+   unclear.
+5. **A feedback loop.** The editor saves every correction you make next to the transcription. `hum2midi.score`
    measures how close the transcriber came, so you can improve the rules without tuning them to one song.
 
 ## Why not the tools we already tried
@@ -88,10 +93,11 @@ this table makes no claims about them.
 1. **Record.** You sing or hum the song into your phone, the way you always do.
 2. **Ask.** You open this folder in Claude Code and say *"transcribe my recording"* (or you run the command yourself,
    below). Claude asks you for the file and a song name.
-3. **Transcribe.** The `hum-to-song` agent runs the transcriber. The transcriber copies your memo into
-   `projects/<song>/` and saves the melody as a new version (`<song>-v1`, `-v2`, ...); it never overwrites an earlier
-   one. The agent tells you the key, the tempo, the number of lines and any close calls, for example *"the section at
-   64 s comes back in on a close call"*.
+3. **Transcribe and check.** The `hum-to-song` agent runs the transcriber. The transcriber copies your memo into
+   `projects/<song>/`, writes a candidate melody, checks it against its rules and retries when a check fails. It saves
+   the version that passes as `<song>-v1` (then `-v2`, ...; it never overwrites an earlier one). The agent tells you the
+   key, the tempo, the number of lines, the check results and any close calls, for example *"the section at 64 s comes
+   back in on a close call"*.
 4. **Check.** The editor opens in your browser at `http://localhost:5180/editor/?project=<song>&case=<song>-v1`. You
    play a line and hear your voice with the MIDI, and the sheet music shows you the rhythm.
 5. **Edit.** You drag, add or delete notes. The editor saves each change as your corrected melody. You mark each line
@@ -101,47 +107,87 @@ this table makes no claims about them.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    U([Songwriter]) -->|"transcribe my recording"| S[Claude Code skill<br/>transcribe-recording]
-    S -->|recording + form| A[hum-to-song agent]
-    A -->|runs| T[transcribe.py]
-    subgraph Engine["hum2midi package (Python, local)"]
-        direction TB
-        AU[audio.py<br/>load · YIN pitch · notes · drifting key] --> TR[transcriber.py<br/>ornaments · bar 1 + tempo · section drift<br/>Viterbi on eighth grid · sentences]
-        SF[songform.py<br/>phrases · repetition] --> TR
-    end
-    T --> Engine
-    T -->|copies memo, writes version| P[("projects/song/<br/>audio · eval/cases · corrections · midi")]
-    SV[server.py<br/>127.0.0.1:5180] <-->|read / save| P
-    SV -->|serves| E[Browser editor<br/>waveform · piano roll · score]
-    U -->|check, edit| E
-    E -->|corrections| SV
-    E -->|Save MIDI| SV
-    P -->|corrections| SC[hum2midi.score<br/>pitch + start F1]
-    SC -.->|general rule changes| TR
-```
+hum2midi has three working parts and a memory. Claude Code talks with the songwriter, a generate-and-check loop writes
+the melody and tests it against explicit rules before anyone sees it, and a local editor lets the songwriter check and
+save it. Memory follows the four types used for AI agents (working, episodic, semantic and procedural), split into
+short-term and long-term.
+
+### How a transcription runs
+
+![hum2midi architecture: seven steps down the middle, short-term working memory on the left and long-term semantic, procedural and episodic memory on the right, each beside the step that uses it](docs/architecture.svg)
+
+### The check loop
+
+The checker (`hum2midi/verify.py`) reads only the transcription and the recording's sung notes, never the songwriter's
+corrections. Each check passes, asks for a look, or fails:
+
+| Check | Rule | If it fails |
+|---|---|---|
+| grid | Every note starts and ends on the eighth-note grid. | Fail: a bug, reported |
+| one note at a time | The melody never overlaps itself, and every note has a length. | Fail: a bug, reported |
+| range | Every note sits between C2 and C7. | Look: likely a pitch-tracking error |
+| leaps | No leap between neighbouring notes is wider than an octave. | Look: likely an octave error |
+| key | At least 75% of the melody uses notes of its key. | Look: the key may be wrong |
+| tempo | The sung tempo is between 50 and 200 BPM. | Look |
+| pulse | The bar grid's tempo agrees with the memo's own note-to-note pulse within 4%. | Fail: try one more sentence |
+| coverage | The melody covers all the singing in the recording. | Fail: try one more sentence |
+| sentences | Every sentence has notes. | Fail if the last ones are empty: try one fewer |
+| lead-ins | Each sentence leads in with at most one bar and four notes. | Look |
+| re-entries | Each section after a long breath re-enters on a clear choice. | Look: listed for the songwriter |
+
+On the development memo, asking for 11, 13 or 15 sentences all ends on the same correct transcription: the loop adds
+or removes sentences until every check passes.
+
+### Who does what
+
+The **skill** owns the conversation: it asks for the memo, opens the editor, explains how to check and save, and saves
+lasting preferences. The **agent** owns the transcription: it reads memory, runs the loop, reviews the checks and
+reports what to look at first. Splitting the work this way keeps the agent's job repeatable and lets you run it on its
+own.
+
+### Memory
+
+![Memory: short-term working memory for the current run; long-term episodic memory (what happened), semantic memory (what is true) and procedural memory (how to do the work), each with what it holds, where it lives and who writes and reads it](docs/memory.svg)
+
+| Type | Term | What it holds | Where it lives | Written by | Read by |
+|---|---|---|---|---|---|
+| **Working** | Short-term | The current memo, song name and options; tool output (the `RESULT` line, each candidate and its check report); what to tell the songwriter | The agent's context during the session | The agent | The agent, this session only |
+| **Episodic** | Long-term | What happened: every run's options, tries, checks, key and tempo; every MIDI save and score; every frozen version; the songwriter's corrections and line notes | `projects/memory/episodes.jsonl`, `projects/SONG/eval/` | `transcribe.py`, the editor, `score.py --log` | The agent, to reuse a song's past runs; corrections only when improving rules |
+| **Semantic** | Long-term | What is true: music theory, the transcription rules and the ones that failed, facts about this songwriter | `docs/knowledge/`, `docs/TRANSCRIPTION_RULES.md`, `projects/memory/preferences.md` | Maintainers, the agent on request, the skill | The agent, before each run and when a note is unclear |
+| **Procedural** | Long-term | How to do the work: the conversation, the run-review-report steps, the rules as code, the checks, the writing style | `.claude/skills/`, `.claude/agents/`, `hum2midi/`, `docs/WRITING_STYLE.md` | Maintainers, through reviewed rule changes | The skill and the agent, every run |
+
+The engine reads none of this at run time: its rules live in its code, so a transcription depends only on the recording
+and the options. Semantic and episodic memory change the code only through reviewed rule changes, and they shape the
+options the agent passes in. Everything under `projects/` stays on your machine, so your preferences, runs and
+corrections never go to GitHub.
+
+### Parts
 
 | Part | What it does |
 |---|---|
-| `hum2midi/audio.py` | Loads audio; YIN pitch every 5 ms; cuts notes at silences, loudness dips and pitch changes; estimates the key per sentence against a drifting tuning. |
-| `hum2midi/transcriber.py` | Notes → lead-sheet melody: re-attacks, slides and ornaments; bar 1 and tempo; section re-entries and tempo drift; eighth-note Viterbi with parallel phrases; sentences, pickups and lengths. |
-| `hum2midi/songform.py` | Phrase splitting, melodic similarity and repetition. |
+| `hum2midi/audio.py` | Loads audio; tracks pitch every 5 ms; cuts notes at silences, loudness dips and pitch changes; estimates the key line by line against a drifting tuning. |
+| `hum2midi/transcriber.py` | Turns notes into a lead-sheet melody: re-attacks, slides and ornaments; bar 1 and tempo; section re-entries and tempo drift; notes on an eighth-note grid with parallel phrases; lines, pickups and lengths. |
+| `hum2midi/songform.py` | Splits phrases and measures how similar two phrases are. |
 | `hum2midi/evalstore.py` | Reads and writes a song's transcription versions and corrections. |
+| `hum2midi/verify.py` | Checks every candidate against explicit rules and proposes a fix when one fails. |
 | `hum2midi/score.py` | Scores a frozen transcription against the corrections. |
-| `transcribe.py` | Command line: recording → `projects/<song>/eval/cases/<song>-vN.json` + editor link. |
-| `server.py` | Local-only web server for the song list, editor and save endpoints. |
-| `editor/` | The browser editor (vanilla JS, VexFlow for notation, Web Audio for playback, MIDI writer). |
+| `transcribe.py` | Command line: runs the generate-and-check loop, saves `projects/SONG/eval/cases/SONG-vN.json`, logs the run and prints the editor link. |
+| `server.py` | Local-only web server for the song list, the editor and saving. |
+| `editor/` | The browser editor (JavaScript, VexFlow for sheet music, Web Audio for playback, MIDI writer). |
 | `.claude/` | The `transcribe-recording` skill and the `hum-to-song` agent for Claude Code. |
 
 Each song gets its own folder. Git ignores everything under `projects/`, so your songs stay on your machine:
 
 ```
-projects/my-song/
-  audio/my-song.m4a                 the original memo (copied, never changed)
-  eval/cases/my-song-v1.json        the transcription (frozen)
-  eval/my-song-v1.reference.json    your corrections, sentence by sentence
-  midi/my-song-v1.mid               the saved MIDI
+projects/
+  memory/
+    preferences.md                  semantic memory: your lasting preferences
+    episodes.jsonl                  episodic memory: every run, save and score
+  my-song/
+    audio/my-song.m4a               the original memo (copied, never changed)
+    eval/cases/my-song-v1.json      the transcription (frozen)
+    eval/my-song-v1.reference.json  your corrections and notes, line by line
+    midi/my-song-v1.mid             the saved MIDI
 ```
 
 ## Quick start

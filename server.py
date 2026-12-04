@@ -8,6 +8,7 @@ API:   GET  /api/eval, /api/eval-audio, /api/eval-catalog, /api/projects
 """
 import argparse
 import base64
+import datetime
 import html
 import http.server
 import json
@@ -37,12 +38,20 @@ def song_dir(slug):
     return full
 
 
+def log_episode(entry):
+    """Episodic memory: append what happened to projects/memory/episodes.jsonl."""
+    os.makedirs(os.path.join(PROJECTS, 'memory'), exist_ok=True)
+    entry = dict({'time': datetime.datetime.now().isoformat(timespec='seconds')}, **entry)
+    with open(os.path.join(PROJECTS, 'memory', 'episodes.jsonl'), 'a', encoding='utf-8') as f:
+        f.write(json.dumps(entry, ensure_ascii=False) + '\n')
+
+
 def songs():
     out = []
     if not os.path.isdir(PROJECTS):
         return out
     for name in sorted(os.listdir(PROJECTS)):
-        if not SLUG.fullmatch(name) or not os.path.isdir(os.path.join(PROJECTS, name)):
+        if name == 'memory' or not SLUG.fullmatch(name) or not os.path.isdir(os.path.join(PROJECTS, name)):
             continue
         try:
             cases = evalstore.catalog(os.path.join(PROJECTS, name))['cases']
@@ -159,6 +168,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 path = os.path.join(out_dir, case + '.mid')
                 with open(path, 'wb') as f:          # the latest edit of this version replaces its earlier export
                     f.write(midi)
+                log_episode({'event': 'saved-midi', 'song': os.path.basename(directory), 'version': case})
                 return self._json(200, {'saved': os.path.relpath(path, PROJECTS)})
             return self._json(404, {'error': 'Not found.'})
         except evalstore.ReferenceConflict as exc:
