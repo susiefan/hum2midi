@@ -7,6 +7,7 @@ Pitch + start F1 (the headline: same MIDI pitch, attack within 80 ms) and strict
 before opening the answers; use differences only to find general rules, never to fit one song.
 """
 import argparse
+import datetime
 import hashlib
 import json
 import os
@@ -39,6 +40,7 @@ def main():
     ap.add_argument('prediction')
     ap.add_argument('reference')
     ap.add_argument('--out', help='folder for score.json (never overwritten)')
+    ap.add_argument('--log', help='episodes.jsonl to append this score to (episodic memory)')
     a = ap.parse_args()
     raw = open(a.prediction, 'rb').read()
     pred = json.loads(raw)
@@ -52,6 +54,12 @@ def main():
         g, r = d['prediction'], d['reference']
         f = lambda n: '%6.2f-%6.2f %-4s' % (n['start'], n['end'], nm(n['pitch'])) if n else ' ' * 19  # noqa: E731
         print('  %-14s prediction %s   answer %s' % ('/'.join(d['issues']), f(g), f(r)))
+    if a.log:
+        with open(a.log, 'a', encoding='utf-8') as fh:
+            fh.write(json.dumps({'time': datetime.datetime.now().isoformat(timespec='seconds'), 'event': 'scored',
+                                 'version': pred.get('id'), 'sentences': res['sentences'],
+                                 'pitch_start_f1': round(res['pitch_start_f1'], 3), 'note_f1': round(res['note_f1'], 3),
+                                 'counts': res['counts']}) + '\n')
     if a.out:
         os.makedirs(a.out, exist_ok=True)
         with open(os.path.join(a.out, 'score.json'), 'x', encoding='utf-8') as fh:

@@ -952,13 +952,22 @@ def sentences_needed(notes, meter_sig=(4, 4), bars_per_phrase=4):
     return max(1, int(np.ceil(span / (meter_sig[0] * beat * bars_per_phrase) - 1e-9)))
 
 
-def predict_case(audio, ffmpeg=None, meter_sig=(4, 4), bars_per_phrase=4, phrases=None, project_audio=None, start=0.0,
-                 first_bar=1, beat=None):
-    """The full transcription (an editor case) from the recording and the requested form only. With phrases=None
-    the number of sentences is estimated from the length of the singing."""
-    import hashlib
+def analyse(audio, ffmpeg=None):
+    """Sung notes and key information from a recording (the slow step; reuse it across attempts)."""
     x, sr = H.load_audio(audio, ffmpeg)
     notes, info = notes_from_audio(x, sr)
+    info['duration'] = len(x) / sr
+    return notes, info
+
+
+def predict_case(audio, ffmpeg=None, meter_sig=(4, 4), bars_per_phrase=4, phrases=None, project_audio=None, start=0.0,
+                 first_bar=1, beat=None, analysis=None):
+    """The full transcription (an editor case) from the recording and the requested form only. With phrases=None
+    the number of sentences is estimated from the length of the singing. Pass analysis=analyse(audio) to reuse the
+    note analysis across attempts."""
+    import copy
+    import hashlib
+    notes, info = copy.deepcopy(analysis) if analysis else analyse(audio, ffmpeg)
     root = info['root'] if info['mode'] == 'major' else (info['root'] + 3) % 12
     notes = [n for n in notes if n['start'] >= start]      # the passage begins with the first note after start
     if not notes:
@@ -966,8 +975,11 @@ def predict_case(audio, ffmpeg=None, meter_sig=(4, 4), bars_per_phrase=4, phrase
     estimated = phrases is None
     if estimated:
         phrases = sentences_needed(notes, meter_sig, bars_per_phrase)
+    sung = {'notes': len(notes), 'start': round(notes[0]['start'], 3), 'end': round(notes[-1]['end'], 3),
+            'pulse': round(songform.pulse_of(notes), 4)}
     case = verse(notes, root, meter_sig, bars_per_phrase, phrases, first_bar=first_bar, beat=beat)
     case['sentenceCount'] = {'count': phrases, 'estimated': estimated}
+    case['sung'] = sung
     spb = 60.0 / case['bpm']
     bpb = meter_sig[0]
     # voice playback: score time -> recording time, re-anchored at the first note after each breath
@@ -990,7 +1002,7 @@ def predict_case(audio, ffmpeg=None, meter_sig=(4, 4), bars_per_phrase=4, phrase
         label=name + ' · transcribed' + (' · from %.1f s' % start if start else ''),
         passageStart=start,
         audio=project_audio or ('audio/' + os.path.basename(audio)), separateSource=True,
-        recording_sha256=hashlib.sha256(open(audio, 'rb').read()).hexdigest(), sourceDuration=len(x) / sr,
+        recording_sha256=hashlib.sha256(open(audio, 'rb').read()).hexdigest(), sourceDuration=info['duration'],
         key={'tonic': H.NAMES[tonic].replace('#', '♯'), 'mode': mode, 'sf': H.key_sf(tonic, mode)},
         keyEvidence='Estimated from the recording: tuning-drift-aware key fit (relative_key).',
         loudnessRangeDb=info['loudness_range_db'],
