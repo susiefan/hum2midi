@@ -12,7 +12,7 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from hum2midi import evalstore, score, transcriber  # noqa: E402
+from hum2midi import evalstore, score, transcriber, verify  # noqa: E402
 
 SR = 22050
 BEAT = 0.5                                     # 120 BPM
@@ -71,6 +71,17 @@ class SmokeTest(unittest.TestCase):
         starts = [e['start'] for e in self.case['events']]
         gaps = np.diff(starts)                  # event positions are in beats
         self.assertEqual(list(np.round(gaps).astype(int)), [b for _, b in MELODY[:-1]])
+
+    def test_checks_pass(self):
+        checks = verify.run(self.case)
+        self.assertEqual([c['id'] for c in checks if c['status'] == 'fail'], [])
+        self.assertEqual(verify.fixes(checks), {})
+
+    def test_checks_catch_a_short_form(self):
+        short = dict(self.case, sung=dict(self.case['sung'], end=self.case['sung']['end'] + 5))
+        checks = verify.run(short)
+        self.assertIn('coverage', [c['id'] for c in checks if c['status'] == 'fail'])
+        self.assertEqual(verify.fixes(checks), {'sentences': 1})
 
     def test_correction_and_score(self):
         payload = evalstore.get_eval(self.song, 'test-song-v1')
