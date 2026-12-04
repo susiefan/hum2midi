@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1010" viewBox="0 0 1000 1010" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>hum2midi memory: short-term working memory, long-term episodic, semantic and procedural memory</title>
+  <desc>Working memory holds the current run in the agent's context. Episodic memory records past runs, versions, saves, scores and corrections. Semantic memory holds music theory, the transcription rules and facts about the songwriter. Procedural memory holds the skill and agent steps, the rules as code and the checks.</desc>
+  <rect x="0" y="0" width="1000" height="1010" rx="14" fill="#ffffff"/>
+
+  <!-- short-term -->
+  <rect x="40" y="20" width="920" height="200" rx="14" fill="#FBFAF6" stroke="#B4B2A9" stroke-dasharray="6 4"/>
+  <text x="62" y="48" font-size="16" font-weight="700" fill="#444441">Short-term memory · this session only</text>
+  <rect x="70" y="64" width="860" height="140" rx="10" fill="#F1EFE8" stroke="#5F5E5A"/>
+  <text x="94" y="91" font-size="16" font-weight="700" fill="#2C2C2A">Working memory · what is happening now</text>
+  <text x="94" y="117" font-size="13" fill="#444441">• The memo, the song name and the options for this run.</text>
+  <text x="94" y="138" font-size="13" fill="#444441">• Tool output: the RESULT line, each candidate melody and its check report.</text>
+  <text x="94" y="159" font-size="13" fill="#444441">• What the agent will tell the songwriter: link, checks, what to look at first.</text>
+  <text x="94" y="188" font-size="12" fill="#5F5E5A">Lives in: the agent's context window   ·   Written and read by: the agent   ·   Ends with the session</text>
+
+  <!-- long-term -->
+  <rect x="40" y="244" width="920" height="746" rx="14" fill="#FFFBF3" stroke="#EF9F27" stroke-dasharray="6 4"/>
+  <text x="62" y="272" font-size="16" font-weight="700" fill="#854F0B">Long-term memory · kept across sessions</text>
+
+  <rect x="70" y="288" width="860" height="218" rx="10" fill="#FAEEDA" stroke="#BA7517"/>
+  <text x="94" y="315" font-size="16" font-weight="700" fill="#412402">Episodic memory · what happened</text>
+  <text x="94" y="341" font-size="13" fill="#633806">• projects/memory/episodes.jsonl: one line per event, with its time:</text>
+  <text x="112" y="362" font-size="13" fill="#633806">transcribed (options, every try and its failed checks, key, tempo, number of lines),</text>
+  <text x="112" y="383" font-size="13" fill="#633806">saved-midi (which version), scored (pitch + start accuracy against the corrections).</text>
+  <text x="94" y="404" font-size="13" fill="#633806">• projects/SONG/eval/cases/: every frozen version of every song.</text>
+  <text x="94" y="425" font-size="13" fill="#633806">• projects/SONG/eval/*.reference.json: the songwriter's corrections and line notes.</text>
+  <text x="94" y="458" font-size="12" fill="#854F0B">Written by: transcribe.py (each run), the editor (each edit and MIDI save), score.py --log</text>
+  <text x="94" y="478" font-size="12" fill="#854F0B">Read by: the agent, to reuse a song's past runs · corrections only when improving the rules, never while transcribing</text>
+
+  <rect x="70" y="522" width="860" height="218" rx="10" fill="#FAEEDA" stroke="#BA7517"/>
+  <text x="94" y="549" font-size="16" font-weight="700" fill="#412402">Semantic memory · what is true</text>
+  <text x="94" y="575" font-size="13" fill="#633806">• docs/knowledge/: music theory for melodies: meter and downbeats, phrases, harmony and</text>
+  <text x="112" y="596" font-size="13" fill="#633806">voice leading, song form. Every transcription rule cites it.</text>
+  <text x="94" y="617" font-size="13" fill="#633806">• docs/TRANSCRIPTION_RULES.md: every rule the engine follows, and the rules that failed and why.</text>
+  <text x="94" y="638" font-size="13" fill="#633806">• projects/memory/preferences.md: facts about this songwriter, one dated line each</text>
+  <text x="112" y="659" font-size="13" fill="#633806">(for example “my songs are usually in 6/8”).</text>
+  <text x="94" y="692" font-size="12" fill="#854F0B">Written by: maintainers (theory), the agent on request (rules), the skill when the songwriter states a preference</text>
+  <text x="94" y="712" font-size="12" fill="#854F0B">Read by: the agent before every run, and the knowledge base whenever a note, downbeat or key is unclear</text>
+
+  <rect x="70" y="756" width="860" height="218" rx="10" fill="#FAEEDA" stroke="#BA7517"/>
+  <text x="94" y="783" font-size="16" font-weight="700" fill="#412402">Procedural memory · how to do the work</text>
+  <text x="94" y="809" font-size="13" fill="#633806">• .claude/skills/transcribe-recording/SKILL.md: the conversation (ask, hand off, open, explain).</text>
+  <text x="94" y="830" font-size="13" fill="#633806">• .claude/agents/hum-to-song.md: prepare, run the loop, review the checks, report.</text>
+  <text x="94" y="851" font-size="13" fill="#633806">• hum2midi/: the transcription rules as code; verify.py: the 11 checks every result must pass.</text>
+  <text x="94" y="872" font-size="13" fill="#633806">• docs/WRITING_STYLE.md: how to write to the songwriter (active voice, plain words).</text>
+  <text x="94" y="926" font-size="12" fill="#854F0B">Written by: maintainers, through reviewed rule changes (score, find the general rule, re-test, record it)</text>
+  <text x="94" y="946" font-size="12" fill="#854F0B">Read by: the skill and the agent on every run</text>
+</svg>

@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1290" height="960" viewBox="0 0 1290 960" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>hum2midi architecture: seven steps, with the memory each step uses beside it</title>
+  <desc>The middle column shows seven steps from the songwriter's request to the saved MIDI, including the generate-and-check loop. The left lane shows short-term working memory at each step. The right column shows long-term semantic, procedural and episodic memory next to the steps that read or write them.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1L9 5L1 9" fill="none" stroke="#444441" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1L9 5L1 9" fill="none" stroke="#BA7517" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1L9 5L1 9" fill="none" stroke="#D85A30" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1290" height="960" rx="14" fill="#ffffff"/>
+
+  <text x="135" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#5F5E5A">Short-term memory</text>
+  <text x="515" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#2C2C2A">Steps</text>
+  <text x="1030" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#854F0B">Long-term memory</text>
+
+  <!-- ============ short-term: working memory lane ============ -->
+  <rect x="20" y="140" width="230" height="612" rx="14" fill="#FBFAF6" stroke="#B4B2A9" stroke-dasharray="6 4"/>
+  <text x="36" y="166" font-size="16" font-weight="700" fill="#2C2C2A">Working memory</text>
+  <text x="36" y="186" font-size="12" fill="#5F5E5A">what is happening now</text>
+
+  <rect x="34" y="200" width="202" height="46" rx="8" fill="#F1EFE8" stroke="#5F5E5A"/>
+  <text x="46" y="228" font-size="13" fill="#2C2C2A">memo and song name</text>
+  <line x1="236" y1="223" x2="286" y2="223" stroke="#888780" stroke-width="1.3" stroke-dasharray="3 3"/>
+
+  <rect x="34" y="300" width="202" height="46" rx="8" fill="#F1EFE8" stroke="#5F5E5A"/>
+  <text x="46" y="328" font-size="13" fill="#2C2C2A">the options for this run</text>
+  <line x1="236" y1="323" x2="286" y2="323" stroke="#888780" stroke-width="1.3" stroke-dasharray="3 3"/>
+
+  <rect x="34" y="470" width="202" height="62" rx="8" fill="#F1EFE8" stroke="#5F5E5A"/>
+  <text x="46" y="496" font-size="13" fill="#2C2C2A">each candidate and</text>
+  <text x="46" y="515" font-size="13" fill="#2C2C2A">its check report</text>
+  <line x1="236" y1="501" x2="286" y2="501" stroke="#888780" stroke-width="1.3" stroke-dasharray="3 3"/>
+
+  <rect x="34" y="660" width="202" height="46" rx="8" fill="#F1EFE8" stroke="#5F5E5A"/>
+  <text x="46" y="688" font-size="13" fill="#2C2C2A">what to tell you</text>
+  <line x1="236" y1="683" x2="286" y2="683" stroke="#888780" stroke-width="1.3" stroke-dasharray="3 3"/>
+  <text x="36" y="724" font-size="11.5" fill="#5F5E5A">in the agent's context;</text>
+  <text x="36" y="738" font-size="11.5" fill="#5F5E5A">gone after the session</text>
+
+  <!-- ============ steps ============ -->
+  <rect x="290" y="52" width="450" height="62" rx="31" fill="#EEEDFE" stroke="#534AB7"/>
+  <text x="318" y="79" font-size="16" font-weight="700" fill="#26215C">1 · Songwriter</text>
+  <text x="318" y="100" font-size="13.5" fill="#3C3489">says “transcribe my recording”</text>
+  <line x1="515" y1="114" x2="515" y2="187" stroke="#444441" stroke-width="1.5" marker-end="url(#a)"/>
+
+  <rect x="290" y="190" width="450" height="66" rx="10" fill="#F4F3FE" stroke="#534AB7"/>
+  <text x="312" y="217" font-size="16" font-weight="700" fill="#26215C">2 · Skill · collects</text>
+  <text x="312" y="240" font-size="13.5" fill="#3C3489">asks for the memo and a song name</text>
+  <line x1="515" y1="256" x2="515" y2="287" stroke="#444441" stroke-width="1.5" marker-end="url(#a)"/>
+
+  <rect x="290" y="290" width="450" height="66" rx="10" fill="#F4F3FE" stroke="#534AB7"/>
+  <text x="312" y="317" font-size="16" font-weight="700" fill="#26215C">3 · Agent · prepares</text>
+  <text x="312" y="340" font-size="13.5" fill="#3C3489">reads memory, picks the options, runs the loop</text>
+  <line x1="515" y1="356" x2="515" y2="387" stroke="#444441" stroke-width="1.5" marker-end="url(#a)"/>
+
+  <rect x="290" y="390" width="450" height="236" rx="12" fill="#F4F9FE" stroke="#85B7EB" stroke-dasharray="6 4"/>
+  <text x="312" y="416" font-size="16" font-weight="700" fill="#185FA5">4 · Generate-and-check loop</text>
+  <rect x="310" y="430" width="370" height="50" rx="8" fill="#E6F1FB" stroke="#185FA5"/>
+  <text x="326" y="453" font-size="14" font-weight="700" fill="#042C53">Engine</text>
+  <text x="326" y="471" font-size="13" fill="#0C447C">writes a candidate melody from the memo</text>
+  <line x1="420" y1="480" x2="420" y2="511" stroke="#444441" stroke-width="1.5" marker-end="url(#a)"/>
+  <rect x="310" y="514" width="370" height="50" rx="8" fill="#E1F5EE" stroke="#0F6E56"/>
+  <text x="326" y="537" font-size="14" font-weight="700" fill="#04342C">Checker</text>
+  <text x="326" y="555" font-size="13" fill="#085041">tests it against 11 rules</text>
+  <path d="M680 539 L708 539 L708 455 L683 455" fill="none" stroke="#D85A30" stroke-width="1.8" marker-end="url(#r)"/>
+  <text x="312" y="596" font-size="13" fill="#993C1D">↺ fails → adjust the options, try again</text>
+  <text x="312" y="614" font-size="13" fill="#993C1D">(up to 3 tries; keeps the first that passes)</text>
+  <line x1="515" y1="626" x2="515" y2="657" stroke="#444441" stroke-width="1.5" marker-end="url(#a)"/>
+
+  <rect x="290" y="660" width="450" height="66" rx="10" fill="#F4F3FE" stroke="#534AB7"/>
+  <text x="312" y="687" font-size="16" font-weight="700" fill="#26215C">5 · Agent · reviews</text>
+  <text x="312" y="710" font-size="13.5" fill="#3C3489">reads the checks, reports what to look at first</text>
+  <line x1="515" y1="726" x2="515" y2="757" stroke="#444441" stroke-width="1.5" marker-end="url(#a)"/>
+
+  <rect x="290" y="760" width="450" height="66" rx="10" fill="#F4F3FE" stroke="#534AB7"/>
+  <text x="312" y="787" font-size="16" font-weight="700" fill="#26215C">6 · Skill · opens the editor</text>
+  <text x="312" y="810" font-size="13.5" fill="#3C3489">and saves any preference you state</text>
+  <line x1="515" y1="826" x2="515" y2="857" stroke="#444441" stroke-width="1.5" marker-end="url(#a)"/>
+
+  <rect x="290" y="860" width="450" height="66" rx="10" fill="#FAECE7" stroke="#993C1D"/>
+  <text x="312" y="887" font-size="16" font-weight="700" fill="#4A1B0C">7 · Editor</text>
+  <text x="312" y="910" font-size="13.5" fill="#712B13">you check, fix notes and save MIDI</text>
+
+  <!-- ============ long-term ============ -->
+  <rect x="790" y="52" width="480" height="884" rx="14" fill="#FFFBF3" stroke="#EF9F27" stroke-dasharray="6 4"/>
+  <text x="806" y="76" font-size="12.5" fill="#854F0B">kept across sessions, in files</text>
+
+  <!-- semantic beside step 3 -->
+  <rect x="806" y="196" width="448" height="160" rx="10" fill="#FAEEDA" stroke="#BA7517"/>
+  <text x="824" y="222" font-size="15" font-weight="700" fill="#412402">Semantic · what is true</text>
+  <text x="824" y="246" font-size="13" fill="#633806">• docs/knowledge/: music theory</text>
+  <text x="824" y="267" font-size="13" fill="#633806">• TRANSCRIPTION_RULES.md: rules and failed ones</text>
+  <text x="824" y="288" font-size="13" fill="#633806">• memory/preferences.md: facts about this songwriter</text>
+  <text x="824" y="319" font-size="12" fill="#854F0B">Read in step 3 · preferences saved in step 6</text>
+  <text x="824" y="337" font-size="12" fill="#854F0B">Theory and rules change only on request</text>
+  <line x1="742" y1="323" x2="803" y2="323" stroke="#BA7517" stroke-width="1.5" marker-start="url(#m)"/>
+  <text x="750" y="315" font-size="12" fill="#854F0B">reads</text>
+
+  <!-- procedural beside step 4 -->
+  <rect x="806" y="400" width="448" height="186" rx="10" fill="#FAEEDA" stroke="#BA7517"/>
+  <text x="824" y="426" font-size="15" font-weight="700" fill="#412402">Procedural · how to do the work</text>
+  <text x="824" y="450" font-size="13" fill="#633806">• .claude/skills/transcribe-recording: the conversation</text>
+  <text x="824" y="471" font-size="13" fill="#633806">• .claude/agents/hum-to-song.md: run, review, report</text>
+  <text x="824" y="492" font-size="13" fill="#633806">• hum2midi/: the rules as code · verify.py: the checks</text>
+  <text x="824" y="513" font-size="13" fill="#633806">• docs/WRITING_STYLE.md: how to write to you</text>
+  <text x="824" y="546" font-size="12" fill="#854F0B">Used in every step</text>
+  <text x="824" y="564" font-size="12" fill="#854F0B">Changed only through reviewed rule changes</text>
+  <line x1="742" y1="500" x2="803" y2="500" stroke="#BA7517" stroke-width="1.5" marker-start="url(#m)"/>
+  <text x="750" y="492" font-size="12" fill="#854F0B">runs</text>
+
+  <!-- episodic beside steps 5 to 7 -->
+  <rect x="806" y="640" width="448" height="282" rx="10" fill="#FAEEDA" stroke="#BA7517"/>
+  <text x="824" y="666" font-size="15" font-weight="700" fill="#412402">Episodic · what happened</text>
+  <text x="824" y="690" font-size="13" fill="#633806">• memory/episodes.jsonl: every run's options, tries,</text>
+  <text x="836" y="709" font-size="13" fill="#633806">checks, key and tempo; every MIDI save and score</text>
+  <text x="824" y="730" font-size="13" fill="#633806">• SONG/eval/cases: every frozen version</text>
+  <text x="824" y="751" font-size="13" fill="#633806">• SONG/eval/*.reference.json: corrections and line notes</text>
+  <text x="824" y="786" font-size="12" fill="#854F0B">Written in steps 5 and 7 · past runs read in step 3</text>
+  <text x="824" y="804" font-size="12" fill="#854F0B">Corrections read only to improve the rules</text>
+  <line x1="742" y1="693" x2="803" y2="693" stroke="#BA7517" stroke-width="1.5" marker-end="url(#m)"/>
+  <text x="750" y="685" font-size="12" fill="#854F0B">logs</text>
+  <line x1="742" y1="893" x2="803" y2="893" stroke="#BA7517" stroke-width="1.5" marker-end="url(#m)"/>
+  <text x="750" y="885" font-size="12" fill="#854F0B">saves</text>
+</svg>

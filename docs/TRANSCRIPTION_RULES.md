@@ -29,6 +29,20 @@ song's times, pitches or bar numbers are encoded. Theory IDs (T3, T6, T7, F, G, 
 - **Known limits:** a pitch change in a loudness dip is read as the pitch-change onset. A note sung between two semitones takes the nearer one even when the melody suggests the other. List these by time for the songwriter.
 - **More than one section:** transcribe the song as one passage in one score (`--sentences 8` for 32 bars, or let it estimate), never as separate cases: it is one song with one tempo, and the long breath between sections is a re-entry like any other. A verse or section ends at a silence of 1.5 bars or more; its last note gets the final-ritardando tolerance and the songwriter's one-beat-short ending. Without a long silence to close it, the passage ends at the longest breath where the requested bars run out, unless the memo itself ends within about the requested length (then keep it all). A later section often starts a bar later than a strict count (a breath bar), so request one more sentence than the sections strictly need when the last one would not fit.
 
+## Checks before anyone sees a result
+
+`transcribe.py` runs `hum2midi/verify.py` on every candidate. A check either passes, asks the songwriter to look, or
+fails. A failing check with a general fix changes the options and starts another attempt (up to three):
+
+- **Fail, fixed by one more sentence:** the melody leaves out the end of the singing, or the bar grid's tempo differs by
+  more than 4% from the memo's own note-to-note pulse (the requested form squeezed the tempo).
+- **Fail, fixed by one fewer sentence:** the last sentences are empty.
+- **Fail, no fix (a bug):** a note off the eighth-note grid, overlapping notes, or an empty note.
+- **Look:** notes outside C2–C7, a leap wider than an octave, less than 75% of the melody in key, a tempo outside
+  50–200 BPM, a lead-in longer than a bar or four notes, a re-entry decided by a margin under 2.
+
+When you add a rule that any result can be tested against, add its check to `verify.py`.
+
 ## How the rules were developed (and how to change them)
 
 1. Transcribe a recording from a clean folder that holds only the audio, and freeze the output before looking at any
